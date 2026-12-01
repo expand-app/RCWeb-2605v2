@@ -6963,6 +6963,29 @@ footer{
   }
   #page-offer .pkg-head p strong{ color: var(--ink); font-weight: 500; }
 
+  #page-offer .pkg-filters{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  #page-offer .pkg-filters button{
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+  }
+  #page-offer .pkg-filters button[aria-pressed="true"]{
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+  #page-offer .pkg-filters button:focus-visible{
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+  }
   #page-offer .pkg-table{
     border: 1px solid var(--ink);
     border-radius: 8px;
@@ -6986,6 +7009,60 @@ footer{
   }
   #page-offer .pkg-cell:nth-child(5n){ border-right: none; }
   #page-offer .pkg-grid > .pkg-cell:nth-last-child(-n+5){ border-bottom: none; }
+  #page-offer .pkg-cell[hidden],
+  #page-offer .packages[data-single-plan] .pkg-scroll-hint,
+  #page-offer .pkg-detail-label,
+  #page-offer .pkg-detail-status{ display: none; }
+  #page-offer .packages[data-single-plan] .pkg-grid{
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    min-width: 0;
+  }
+  #page-offer .packages[data-single-plan] .pkg-cell:not(.row-label):not(.pkg-corner){
+    border-right: none;
+  }
+  #page-offer .packages[data-single-plan] .pkg-cell.head .pkg-name{
+    font-size: 26px;
+    overflow-wrap: anywhere;
+  }
+  #page-offer .packages[data-single-plan] .pkg-cell:not(.head):not(.row-label):not([hidden]){
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    justify-content: start;
+    gap: 4px 8px;
+    font-family: var(--serif-cn);
+  }
+  #page-offer .packages[data-single-plan] .pkg-detail-label{
+    display: block;
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #6b6b6b;
+  }
+  #page-offer .packages[data-single-plan] .pkg-detail-status,
+  #page-offer .packages[data-single-plan] .pkg-cell .label-mini{
+    display: block;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  #page-offer .packages[data-single-plan] .pkg-cell .label-mini{
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+  #page-offer .packages[data-single-plan] .pkg-cell .check,
+  #page-offer .packages[data-single-plan] .pkg-cell .dash{ font-size: 22px; }
+  #page-offer .packages[data-single-plan] .pkg-cell .dash{
+    display: inline;
+    width: auto;
+    height: auto;
+    border: 0;
+    background: transparent;
+    color: #6b6b6b;
+  }
+  #page-offer .packages[data-single-plan] .pkg-cell .dash + .pkg-detail-status{
+    color: #6b6b6b;
+  }
 
   /* Header row */
   #page-offer .pkg-cell.head{
@@ -14549,39 +14626,46 @@ footer{
   <!-- ============ 6. PACKAGE COMPARISON ============ -->
   <section class="packages">
     <div class="pkg-head"><div><div class="sales-num">— PACKAGE COMPARISON</div><h2>四种服务计划，<br><em>按你的目标选择.</em></h2></div><p>四档计划都包含 SAR 岗位搜索、投递与 Hiring Team 内推。差别在辅导次数、背景提升范围和定向人脉内推。</p></div>
+    <div class="pkg-filters" role="group" aria-label="选择要查看的计划">
+      <button type="button" data-plan="all" aria-pressed="true">全部对比</button>
+      <button type="button" data-plan="dp" aria-pressed="false">钻石 DP</button>
+      <button type="button" data-plan="pp" aria-pressed="false">铂金 PP</button>
+      <button type="button" data-plan="hpp" aria-pressed="false">猎头加 HPP</button>
+      <button type="button" data-plan="hp" aria-pressed="false">猎头 HP</button>
+    </div>
     <div class="pkg-scroll-hint">左右滑动查看全部套餐 →</div>
     <div class="pkg-table"><div class="pkg-grid">
       <div class="pkg-cell head pkg-corner"><span class="chinese-only">项目</span><span class="english-only">Service Package</span></div>
-      <div class="pkg-cell head diamond"><div class="pkg-name"><span class="chinese-only"><span>钻石计划</span> (DP)</span><span class="english-only">Diamond Package (DP)</span></div><div class="pkg-en">Diamond</div></div>
-      <div class="pkg-cell head"><div class="pkg-name"><span class="chinese-only"><span>铂金计划</span> (PP)</span><span class="english-only">Platinum Package (PP)</span></div><div class="pkg-en">Platinum</div></div>
-      <div class="pkg-cell head"><div class="pkg-name"><span class="chinese-only"><span>猎头加</span> (HPP)</span><span class="english-only">Headhunter Plus Package (HPP)</span></div><div class="pkg-en">Headhunter+</div></div>
-      <div class="pkg-cell head"><div class="pkg-name"><span class="chinese-only"><span>猎头</span> (HP)</span><span class="english-only">Headhunter Package (HP)</span></div><div class="pkg-en">Headhunter</div></div>
-      <div class="pkg-cell row-label">服务周期<small class="chinese-only">SERVICE PERIOD</small></div>
+      <div class="pkg-cell head diamond" data-package="dp"><div class="pkg-name"><span class="chinese-only"><span>钻石计划</span> (DP)</span><span class="english-only">Diamond Package (DP)</span></div><div class="pkg-en">Diamond</div></div>
+      <div class="pkg-cell head" data-package="pp"><div class="pkg-name"><span class="chinese-only"><span>铂金计划</span> (PP)</span><span class="english-only">Platinum Package (PP)</span></div><div class="pkg-en">Platinum</div></div>
+      <div class="pkg-cell head" data-package="hpp"><div class="pkg-name"><span class="chinese-only"><span>猎头加</span> (HPP)</span><span class="english-only">Headhunter Plus Package (HPP)</span></div><div class="pkg-en">Headhunter+</div></div>
+      <div class="pkg-cell head" data-package="hp"><div class="pkg-name"><span class="chinese-only"><span>猎头</span> (HP)</span><span class="english-only">Headhunter Package (HP)</span></div><div class="pkg-en">Headhunter</div></div>
+      <div class="pkg-cell row-label"><span class="pkg-feature-name">服务周期</span><small class="chinese-only">SERVICE PERIOD</small></div>
       <div class="pkg-cell diamond"><span class="label-mini">24 个月</span></div>
       <div class="pkg-cell"><span class="label-mini">12 个月</span></div>
       <div class="pkg-cell"><span class="label-mini">6 个月</span></div>
       <div class="pkg-cell"><span class="label-mini">6 个月</span></div>
-      <div class="pkg-cell row-label">SAR 服务<small>SMART SEARCH · APPLICATION · REFERRAL</small></div>
+      <div class="pkg-cell row-label"><span class="pkg-feature-name">SAR 服务</span><small>SMART SEARCH · APPLICATION · REFERRAL</small></div>
       <div class="pkg-cell diamond"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="check">✓</span></div>
-      <div class="pkg-cell row-label">1on1 VIP 辅导<small>名企导师</small></div>
+      <div class="pkg-cell row-label"><span class="pkg-feature-name">1on1 VIP 辅导</span><small>名企导师</small></div>
       <div class="pkg-cell diamond"><span class="label-mini">40 节</span></div>
       <div class="pkg-cell"><span class="label-mini">15 节</span></div>
       <div class="pkg-cell"><span class="label-mini">10 节</span></div>
       <div class="pkg-cell"><span class="dash">—</span></div>
-      <div class="pkg-cell row-label">VIP 支持<small>日常答疑 · 面试真题</small></div>
+      <div class="pkg-cell row-label"><span class="pkg-feature-name">VIP 支持</span><small>日常答疑 · 面试真题</small></div>
       <div class="pkg-cell diamond"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="check">✓</span></div>
-      <div class="pkg-cell row-label">定向人脉内推服务<small>钻石计划专属</small></div>
+      <div class="pkg-cell row-label"><span class="pkg-feature-name">定向人脉内推服务</span><small>钻石计划专属</small></div>
       <div class="pkg-cell diamond"><span class="check">✓</span></div>
       <div class="pkg-cell"><span class="dash">—</span></div>
       <div class="pkg-cell"><span class="dash">—</span></div>
       <div class="pkg-cell"><span class="dash">—</span></div>
-      <div class="pkg-cell row-label">背景提升项目<small>工作经历</small></div>
+      <div class="pkg-cell row-label"><span class="pkg-feature-name">背景提升项目</span><small>工作经历</small></div>
       <div class="pkg-cell diamond"><span class="label-mini">全部 · ALL 6 TRACKS</span></div>
       <div class="pkg-cell"><span class="label-mini">任选 1 个</span></div>
       <div class="pkg-cell"><span class="dash">—</span></div>
@@ -24001,6 +24085,57 @@ document.addEventListener('click', (event) => {
   if(button) setSiteLanguage(button.dataset.lang);
 });
 
+const syncOfferPlan = (() => {
+  const section = document.querySelector('#page-offer .packages');
+  const filters = section.querySelector('.pkg-filters');
+  const table = section.querySelector('.pkg-table');
+  const cells = [...table.querySelector('.pkg-grid').children];
+  const columns = cells.filter(cell => cell.classList.contains('head'));
+  const buttons = [...filters.querySelectorAll('button[data-plan]')];
+  const plans = new Set(columns.map(cell => cell.dataset.package).filter(Boolean));
+  const addDetail = (cell, className, text, prepend = false) => {
+    const detail = document.createElement('span');
+    detail.className = className;
+    detail.textContent = text;
+    if(prepend) cell.prepend(detail);
+    else cell.append(detail);
+  };
+
+  // Read each feature name and entitlement from the existing comparison row.
+  for(let rowStart = columns.length; rowStart < cells.length; rowStart += columns.length){
+    const featureName = cells[rowStart].querySelector('.pkg-feature-name').textContent;
+    for(const cell of cells.slice(rowStart + 1, rowStart + columns.length)){
+      addDetail(cell, 'pkg-detail-label', featureName, true);
+      if(cell.querySelector('.check')) addDetail(cell, 'pkg-detail-status', '包含');
+      else if(cell.querySelector('.dash')) addDetail(cell, 'pkg-detail-status', '不包含');
+    }
+  }
+
+  const sync = () => {
+    const requested = new URLSearchParams(location.search).get('plan');
+    const selected = plans.has(requested) ? requested : 'all';
+    section.toggleAttribute('data-single-plan', selected !== 'all');
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.plan === selected)));
+    cells.forEach((cell, index) => {
+      const plan = columns[index % columns.length].dataset.package;
+      cell.hidden = selected !== 'all' && Boolean(plan) && plan !== selected;
+    });
+    table.scrollLeft = 0;
+  };
+
+  filters.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-plan]');
+    if(!button) return;
+    const url = new URL(location.href);
+    const plan = button.dataset.plan;
+    if(plans.has(plan)) url.searchParams.set('plan', plan);
+    else url.searchParams.delete('plan');
+    history.replaceState(history.state, '', url);
+    sync();
+  });
+  return sync;
+})();
+
 document.addEventListener('click', (event) => {
   if(siteLanguage !== 'en') return;
   const link = event.target.closest('a[href]');
@@ -24380,6 +24515,8 @@ function go(routeName, opts){
       try { history.pushState({route: routeName}, '', targetPath); } catch(_){}
     }
   }
+
+  if(routeName === 'offer') syncOfferPlan();
 
   // Update SEO meta for crawlers and social shares
   const bgDirForMeta = (routeName === 'background')
