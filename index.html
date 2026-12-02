@@ -7024,34 +7024,35 @@ footer{
     font-size: 26px;
     overflow-wrap: anywhere;
   }
+  #page-offer .packages[data-single-plan] .pkg-cell:not(.head){
+    font-family: var(--serif-cn);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
   #page-offer .packages[data-single-plan] .pkg-cell:not(.head):not(.row-label):not([hidden]){
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: center;
     justify-content: start;
     gap: 4px 8px;
-    font-family: var(--serif-cn);
   }
   #page-offer .packages[data-single-plan] .pkg-detail-label{
     display: block;
     grid-column: 1 / -1;
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.35;
     color: #6b6b6b;
   }
   #page-offer .packages[data-single-plan] .pkg-detail-status,
   #page-offer .packages[data-single-plan] .pkg-cell .label-mini{
     display: block;
-    font-size: 22px;
-    line-height: 1.25;
+    font: inherit;
   }
   #page-offer .packages[data-single-plan] .pkg-cell .label-mini{
     grid-column: 1 / -1;
     white-space: normal;
   }
   #page-offer .packages[data-single-plan] .pkg-cell .check,
-  #page-offer .packages[data-single-plan] .pkg-cell .dash{ font-size: 22px; }
+  #page-offer .packages[data-single-plan] .pkg-cell .dash{ font-size: 1em; }
   #page-offer .packages[data-single-plan] .pkg-cell .dash{
     display: inline;
     width: auto;
