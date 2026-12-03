@@ -45,7 +45,7 @@ test('gzip preserves page metadata/content and clean URL hardlinks; shared asset
     const decoded = gunzipSync(page).toString();
     assert(decoded.includes('<title>案例</title><main>Torc Robotics #19865</main>'));
     const name = decoded.match(/src="\/assets\/([^"]+)"/)[1];
-    assert.equal(fs.readFileSync(path.join(root, 'dist', 'assets', name), 'utf8'), code);
+    assert.equal(gunzipSync(fs.readFileSync(path.join(root, 'dist', 'assets', name))).toString(), code);
     assert(result.after < result.before / 2);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

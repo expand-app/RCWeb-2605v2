@@ -115,8 +115,11 @@ jobs:
           sudo -v ; curl https://gosspublic.alicdn.com/ossutil/install.sh | sudo bash
           ossutil config -e $OSS_ENDPOINT -i $OSS_ACCESS_KEY_ID -k $OSS_ACCESS_KEY_SECRET
           # Publish content-addressed dependencies before HTML references them.
-          ossutil cp -r -f --meta "Cache-Control:public,max-age=31536000,immutable" ./dist/assets/ "oss://$OSS_BUCKET/assets/"
-          ossutil cp -r -f --exclude "*.html" --exclude "assets/*" ./dist/ oss://$OSS_BUCKET/
+          ossutil cp -r -f --meta "Content-Encoding:gzip#Cache-Control:public,max-age=31536000,immutable" ./dist/assets/ "oss://$OSS_BUCKET/assets/"
+          # ossutil v1 filters accept filenames only, not directory patterns.
+          mkdir -p /tmp/rexpand-static
+          rsync -a --exclude 'assets/' --exclude '*.html' dist/ /tmp/rexpand-static/
+          ossutil cp -r -f /tmp/rexpand-static/ oss://$OSS_BUCKET/
           # HTML shells (root index.html + every pre-rendered per-route *.html)
           # must always revalidate so a new deploy shows up immediately instead of
           # being served from a stale browser/CDN cache.

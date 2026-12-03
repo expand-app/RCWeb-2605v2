@@ -34,7 +34,7 @@ export function packDeploy(root, compress = true) {
     if (raw[0] === 0x1f && raw[1] === 0x8b) throw new Error(`Already packed: ${file}`);
     const packed = packHtml(raw.toString('utf8'), (name, body) => {
       if (assets.has(name)) return;
-      fs.writeFileSync(path.join(assetDir, name), body);
+      fs.writeFileSync(path.join(assetDir, name), compress ? gzipSync(body, { level: 9 }) : body);
       assets.add(name);
     });
     const output = compress ? gzipSync(packed, { level: 9 }) : Buffer.from(packed);
