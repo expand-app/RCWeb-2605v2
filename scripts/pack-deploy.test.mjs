@@ -6,6 +6,8 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { packHtml, packDeploy } from './pack-deploy.mjs';
 import { cleanUrlCopies } from './copy-clean-urls.mjs';
+import { matchesObject, uploadStatic } from './upload-static.mjs';
+import { createHash } from 'node:crypto';
 
 test('preserves classic script order, JSON-LD and attributed blocks', () => {
   const code = 'window.example = 1;'.repeat(100);
@@ -59,6 +61,43 @@ test('rejects clean aliases without an uploaded source', () => {
     fs.mkdirSync(path.join(root, 'dist-clean-root'));
     fs.writeFileSync(path.join(root, 'dist-clean-root', 'missing'), 'no source');
     assert.throws(() => cleanUrlCopies(root), /no staged HTML source/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('static skip requires equal content, not just equal file size', () => {
+  const bytes = Buffer.from('same');
+  const md5 = createHash('md5').update(bytes).digest('hex');
+  assert(matchesObject(bytes, `Etag : "${md5.toUpperCase()}"\nContent-Length : 4\n`));
+  assert(!matchesObject(Buffer.from('diff'), `Etag : ${md5}\nContent-Length : 4\n`));
+  assert(!matchesObject(bytes, `Etag : ${md5}-2\nContent-Length : 4\n`));
+  assert(!matchesObject(bytes, ''));
+});
+
+test('uploads missing/changed static resources and skips only matching bytes', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rexpand-upload-'));
+  try {
+    const dist = path.join(root, 'dist');
+    fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(dist, 'same.png'), 'same');
+    fs.writeFileSync(path.join(dist, 'changed.png'), 'new!');
+    fs.writeFileSync(path.join(dist, 'missing.png'), 'new');
+    fs.writeFileSync(path.join(dist, 'index.html'), 'excluded');
+    fs.writeFileSync(path.join(dist, 'assets', 'app.js'), 'excluded');
+    const uploads = [];
+    const md5 = createHash('md5').update('same').digest('hex');
+    const result = await uploadStatic(root, 'test-bucket', async (exe, args) => {
+      assert.equal(exe, 'ossutil');
+      if (args[0] === 'stat') {
+        if (args[1].endsWith('missing.png')) throw new Error('404');
+        return { stdout: `Etag : ${md5}\nContent-Length : 4\n` };
+      }
+      uploads.push(args.at(-1));
+      return { stdout: '' };
+    });
+    assert.deepEqual(result, { uploaded: 2, skipped: 1 });
+    assert.deepEqual(new Set(uploads), new Set(['oss://test-bucket/changed.png', 'oss://test-bucket/missing.png']));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

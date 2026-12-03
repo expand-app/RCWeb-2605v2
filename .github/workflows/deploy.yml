@@ -116,10 +116,9 @@ jobs:
           ossutil config -e $OSS_ENDPOINT -i $OSS_ACCESS_KEY_ID -k $OSS_ACCESS_KEY_SECRET
           # Publish content-addressed dependencies before HTML references them.
           ossutil cp -r -f --meta "Content-Encoding:gzip#Cache-Control:public,max-age=31536000,immutable" ./dist/assets/ "oss://$OSS_BUCKET/assets/"
-          # ossutil v1 filters accept filenames only, not directory patterns.
-          mkdir -p /tmp/rexpand-static
-          rsync -a --exclude 'assets/' --exclude '*.html' dist/ /tmp/rexpand-static/
-          ossutil cp -r -f /tmp/rexpand-static/ oss://$OSS_BUCKET/
+          # Skip static resources only when remote ETag and length match local
+          # bytes. This also handles an interrupted earlier deploy safely.
+          node scripts/upload-static.mjs
           # HTML shells (root index.html + every pre-rendered per-route *.html)
           # must always revalidate so a new deploy shows up immediately instead of
           # being served from a stale browser/CDN cache.
