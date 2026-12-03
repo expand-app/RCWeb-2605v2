@@ -1222,5 +1222,22 @@
     "has_narrative": false,
     "name_label": "S 同学",
     "quote": ""
+  },
+  {
+    "id": "10077",
+    "display_id": "19866",
+    "avatar": "A",
+    "school": "NU",
+    "major": "Economics",
+    "dir": "Operations",
+    "dir_key": "operations",
+    "company": "Roblox",
+    "role": "Business Operations Associate",
+    "degree": "硕士",
+    "reason": "",
+    "focus": "",
+    "has_narrative": false,
+    "name_label": "A 同学",
+    "quote": ""
   }
 ]
