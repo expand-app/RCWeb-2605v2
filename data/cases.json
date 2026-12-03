@@ -1205,5 +1205,22 @@
     "has_narrative": false,
     "name_label": "W 同学",
     "quote": ""
+  },
+  {
+    "id": "10076",
+    "display_id": "19865",
+    "avatar": "S",
+    "school": "USC",
+    "major": "ECE",
+    "dir": "MLE",
+    "dir_key": "mle",
+    "company": "Torc Robotics",
+    "role": "ML Engineer",
+    "degree": "硕士",
+    "reason": "",
+    "focus": "",
+    "has_narrative": false,
+    "name_label": "S 同学",
+    "quote": ""
   }
 ]
