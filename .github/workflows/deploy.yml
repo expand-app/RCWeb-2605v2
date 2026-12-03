@@ -42,7 +42,7 @@ jobs:
         run: python3 scripts/check_site_baseline.py
 
       - name: Verify traffic attribution
-        run: node --test scripts/traffic-attribution.test.mjs
+        run: node --test scripts/traffic-attribution.test.mjs scripts/pack-deploy.test.mjs
 
       - name: Install image optimizer
         run: |
@@ -80,6 +80,9 @@ jobs:
           node scripts/og-pages.mjs
           /tmp/rexpand-image-venv/bin/python scripts/optimize-deploy-images.py dist
           /tmp/rexpand-image-venv/bin/python scripts/build-card-thumbnails.py dist
+          # Share the large SPA script/styles instead of repeating them in
+          # every route. Gzip HTML in place, including its clean-URL hardlinks.
+          node scripts/pack-deploy.mjs
           echo "--- dist tree ---"
           find dist -maxdepth 3 -type f | sort
           du -sh dist
@@ -111,11 +114,13 @@ jobs:
         run: |
           sudo -v ; curl https://gosspublic.alicdn.com/ossutil/install.sh | sudo bash
           ossutil config -e $OSS_ENDPOINT -i $OSS_ACCESS_KEY_ID -k $OSS_ACCESS_KEY_SECRET
-          ossutil cp -r -f ./dist/ oss://$OSS_BUCKET/
+          # Publish content-addressed dependencies before HTML references them.
+          ossutil cp -r -f --meta "Cache-Control:public,max-age=31536000,immutable" ./dist/assets/ "oss://$OSS_BUCKET/assets/"
+          ossutil cp -r -f --exclude "*.html" --exclude "assets/*" ./dist/ oss://$OSS_BUCKET/
           # HTML shells (root index.html + every pre-rendered per-route *.html)
           # must always revalidate so a new deploy shows up immediately instead of
           # being served from a stale browser/CDN cache.
-          ossutil cp -r -f --include "*.html" --meta "Cache-Control:no-cache" ./dist/ oss://$OSS_BUCKET/
+          ossutil cp -r -f --include "*.html" --meta "Content-Type:text/html; charset=utf-8#Content-Encoding:gzip#Cache-Control:no-cache" ./dist/ oss://$OSS_BUCKET/
           ossutil cp -r -f --meta "Content-Type:application/json; charset=utf-8#Cache-Control:no-cache" ./dist/i18n/ "oss://$OSS_BUCKET/i18n/"
           # sitemap.xml + llms.txt: explicit content-type so crawlers (and AI
           # crawlers checking /llms.txt) get text/plain or application/xml back
@@ -132,13 +137,12 @@ jobs:
           # Baidu verification file is plain-text-with-hash but named .html
           # — Baidu's checker requires text/html content-type, not text/plain.
           for vf in dist/baidu_verify_*.html; do
-            [ -f "$vf" ] && ossutil cp -f --meta "Content-Type:text/html; charset=utf-8#Cache-Control:no-cache" "$vf" "oss://$OSS_BUCKET/$(basename "$vf")"
+            [ -f "$vf" ] && ossutil cp -f --meta "Content-Type:text/html; charset=utf-8#Content-Encoding:gzip#Cache-Control:no-cache" "$vf" "oss://$OSS_BUCKET/$(basename "$vf")"
           done
           # Publish every clean URL as an extensionless object. ESA Basic cannot
           # match the old DCDN regex host_redirect, so OSS needs an explicit
           # HTML Content-Type for objects without an extension.
-          ossutil cp -r -f --meta "Content-Type:text/html; charset=utf-8#Cache-Control:no-cache" ./dist-clean-root/ "oss://$OSS_BUCKET/"
-          ossutil cp -r -f --meta "Content-Type:text/html; charset=utf-8#Cache-Control:no-cache" ./dist-clean-nested/ "oss://$OSS_BUCKET/"
+          node scripts/copy-clean-urls.mjs
           # Keep the existing website fallback for unknown SPA paths. ESA
           # rewrites / to /index.html before OSS origin fetch.
           cat > /tmp/website.xml <<'XML'
