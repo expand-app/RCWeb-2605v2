@@ -37,8 +37,12 @@ export async function copyCleanUrls(root, bucket) {
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (next < copies.length) {
       const { source, target } = copies[next++];
-      // OSS copies source metadata, including Content-Encoding and no-cache.
-      await exec('ossutil', ['cp', '-f', `oss://${bucket}/${source}`, `oss://${bucket}/${target}`]);
+      // ossutil v1 does not reliably preserve source headers on remote copies.
+      // Set them explicitly: otherwise browsers receive compressed HTML bytes
+      // as an opaque object, and the CDN may gzip those bytes a second time.
+      await exec('ossutil', ['cp', '-f', '--meta',
+        'Content-Type:text/html; charset=utf-8#Content-Encoding:gzip#Cache-Control:no-cache',
+        `oss://${bucket}/${source}`, `oss://${bucket}/${target}`]);
       complete++;
       if (complete % 50 === 0) console.log(`Clean URLs: ${complete}/${copies.length}`);
     }
