@@ -1264,6 +1264,7 @@
   "在被要求给客户 final thoughts 时，候选人先说“想用 30 秒整理”，随后只提出“3 reasons”的结构，却没有说出理由或 recommendation。此前风险讨论也停在 partner relationship、integration 等标签，未完整说明各自影响；这会让 hiring committee 怀疑候选人能否把分析转化为客户可执行的建议。\n\n— 如何改进 —\n练习用 30 秒完成 case close，并确保结论先落地：\n- 开场直接说建议，例如“建议有条件推进，前提是验证患者需求并确认 downside case 下回报仍达标”。\n- 用三点支撑：$30M 五年利润目标、与现有服务的 strategic fit、partner 与 integration 风险。\n- 每个风险补一句影响和验证动作，最后明确下一步决策门槛。": "When asked to pay clients, the candidate said, “Want to organize in 30 seconds”, and then only proposed the structure of “3 reasons”, without any justification or justification. The previous risk discussions had also stopped on labels such as partner relationship, integration, which did not provide a complete account of their respective impacts; this would cast doubt on the ability of candidates to translate analysis into recommendations that clients could implement.\n\n- How to improve -\nPractice 30 seconds to finish the case close and ensure that the conclusions first land:\n- Directly address the recommendation, for example, “Proposals to proceed conditionally, provided that the patient's needs are verified and the return under downside case is confirmed”.\n- Supported by three points: $30M Five-Year Profit Target, risk with current services strategic fit, partner and integration.\n- An additional sentence for each risk to influence and validate actions, and finally to define the threshold for the next decision.",
   "包含": "Included",
   "不包含": "Not included",
+  "播放学员视频": "Play student video",
   "睿思班": "Rexpand",
   "求职项目": "Career Services",
   "成功案例": "Success Stories",
@@ -1828,6 +1829,7 @@
   "铂金 PP": "Platinum PP",
   "猎头加 HPP": "Headhunter Plus HPP",
   "猎头 HP": "Headhunter HP",
+  "— 学员视频": "— Student video",
   "招聘市场": "Hiring Market",
   "H1B & 签证": "H-1B & Visas",
   "AI 与裁员": "AI & Layoffs",
@@ -1844,7 +1846,5 @@
   "复制链接": "Copy Link",
   "岗位搜索": "Job Search",
   "岗位投递": "Applications",
-  "内推": "Referrals",
-  "播放学员视频": "Play student video",
-  "— 学员视频": "— Student video"
+  "内推": "Referrals"
 }
