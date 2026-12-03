@@ -157,6 +157,8 @@ exact = {
     "猎头 HP": "Headhunter HP",
     "包含": "Included",
     "不包含": "Not included",
+    "播放学员视频": "Play student video",
+    "— 学员视频": "— Student video",
     "服务周期": "Service Period",
     "名企导师": "Industry Mentors",
     "日常答疑 · 面试真题": "Daily Q&A · Interview Questions",

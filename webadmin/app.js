@@ -317,6 +317,7 @@ function renderCases() {
       { label: "学校 / 专业", render: (c) => `${c.school} · ${c.major}` },
       { label: "方向", width: "120px", render: (c) => c.dir },
       { label: "去向", render: (c) => `${c.company} — ${c.role}` },
+      { label: "视频", width: "60px", render: (c) => c.video_url ? el("span", { class: "pill pill-video" }, "🎥") : "" },
       { label: "Featured", width: "70px", render: (c) => c.has_narrative ? el("span", { class: "pill pill-narrative" }, "✓") : "" },
     ],
     onNew: () => { State.editing = makeBlankCase(); render(); },
@@ -336,7 +337,7 @@ function makeBlankCase() {
     school: "", major: "", dir: "", dir_key: "data",
     company: "", role: "", degree: "硕士",
     quote: "", reason: "", focus: "",
-    has_narrative: false,
+    has_narrative: false, video_url: null,
   };
 }
 
@@ -344,7 +345,9 @@ function caseModal(c) {
   const set = (k, v) => { c[k] = v; };
   const close = () => { State.editing = null; render(); };
   const ok = () => {
+    if (c.__uploading) return toast("请等待视频上传完成", "err");
     if (!c.id) return toast("ID 必填", "err");
+    delete c.__uploading;
     const idx = State.data.cases.findIndex((x) => x.id === c.id);
     if (c.__new) {
       if (idx >= 0) return toast(`ID ${c.id} 已存在`, "err");
@@ -381,6 +384,11 @@ function caseModal(c) {
           field("Company", input(c, "company")),
         ),
         field("Role", input(c, "role")),
+        el("div", { class: "section-divider" }, "学员视频（可选，将显示在官网案例卡片上）"),
+        uploadWidget("video", "videos/misc", c, "video_url", {
+          filename: (name) => `case-${crypto.randomUUID()}-${name}`,
+          removeLabel: "移除视频",
+        }),
         el("div", { class: "section-divider" }, "Modal 展示"),
         el("div", {},
           el("label", {},
@@ -888,7 +896,7 @@ function fmtBytes(n) {
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function uploadWidget(kind, prefix, obj, key) {
+function uploadWidget(kind, prefix, obj, key, options = {}) {
   const isImage = kind === "image";
   const accept = isImage
     ? "image/png,image/jpeg,image/webp"
@@ -907,13 +915,22 @@ function uploadWidget(kind, prefix, obj, key) {
       preview.appendChild(el("img", { src: obj[key], class: "upload-preview-img", alt: "" }));
     }
     preview.appendChild(
-      el("a", { href: obj[key], target: "_blank", class: "upload-preview-link" }, obj[key]),
+      el("a", { href: obj[key], target: "_blank", rel: "noopener", class: "upload-preview-link" }, obj[key]),
     );
+    if (options.removeLabel) {
+      preview.appendChild(el("button", { type: "button", class: "ghost", onclick: () => {
+        if (obj.__uploading) return;
+        obj[key] = null;
+        status.textContent = "已移除视频";
+        refreshPreview();
+      } }, options.removeLabel));
+    }
   };
   refreshPreview();
   return el("div", {},
     el("div", { class: "upload-row" }, file,
       el("button", { onclick: async () => {
+        if (obj.__uploading) return;
         if (!file.files[0]) return toast("请选择文件", "err");
         const f = file.files[0];
         status.textContent = "申请上传 URL…";
@@ -922,7 +939,8 @@ function uploadWidget(kind, prefix, obj, key) {
         // that would tear down this widget's DOM mid-upload.
         obj.__uploading = true;
         try {
-          const up = await api.uploadUrl(prefix, f.name, f.type || fallbackMime);
+          const filename = options.filename ? options.filename(f.name) : f.name;
+          const up = await api.uploadUrl(prefix, filename, f.type || fallbackMime);
           // Reveal the progress bar + live status as bytes upload.
           bar.style.display = "";
           fill.style.width = "0%";

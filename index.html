@@ -14996,6 +14996,23 @@ footer{
     font-weight: 500;
     flex-shrink: 0;
   }
+  #page-cases .case-card.has-video{ cursor: pointer; }
+  #page-cases .case-card.has-video .cc-avatar{ position: relative; color: transparent; }
+  #page-cases .cc-video-trigger{
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(10,14,11,0.45);
+    color: #fff;
+    font-size: 18px;
+  }
+  #page-cases .cc-video-trigger:hover{ background: rgba(10,14,11,0.65); }
+  #page-cases .cc-video-trigger:focus-visible{
+    outline: 2px solid var(--green-dark);
+    outline-offset: 3px;
+  }
   #page-cases .cc-name{
     font-family: var(--serif-cn);
     font-size: 17px;
@@ -23929,18 +23946,21 @@ footer{
   </article>
 </main>
 
-<!-- MENTOR VIDEO MODAL (body-level) -->
+<!-- MENTOR AND CASE VIDEO MODAL (body-level) -->
 <div class="mentor-video-modal" id="mentor-video-modal" aria-hidden="true">
   <div class="mvm-backdrop" data-mvm-close></div>
-  <div class="mvm-window" role="dialog" aria-modal="true">
+  <div class="mvm-window" role="dialog" aria-modal="true" aria-labelledby="mvm-title">
     <button class="mvm-close" data-mvm-close aria-label="关闭">×</button>
     <div class="mvm-video-wrap">
       <video id="mvm-video" controls playsinline preload="metadata"></video>
     </div>
     <div class="mvm-meta">
       <div>
-        <div class="mvm-eyebrow">— 导师课程片段 / Mentor Course</div>
-        <div class="mvm-title"><span class="mvm-name"></span><span class="mvm-role"></span></div>
+        <div class="mvm-eyebrow">
+          <span data-video-label="mentor">— 导师课程片段 / Mentor Course</span>
+          <span data-video-label="case" hidden>— 学员视频</span>
+        </div>
+        <div class="mvm-title" id="mvm-title"><span class="mvm-name"></span><span class="mvm-role"></span></div>
       </div>
       <div class="mvm-company"></div>
     </div>
@@ -24784,7 +24804,8 @@ function openCaseModal(caseId){
 
 function closeCaseModal(){
   const modal = document.getElementById('case-modal');
-  if(modal){ modal.hidden = true; }
+  if(!modal || modal.hidden) return;
+  modal.hidden = true;
   unlockBodyScroll();
 }
 
@@ -38981,7 +39002,7 @@ function triggerReveal(){
 })();
 
 /* ===========================================================
-   Mentor card → course video modal
+   Mentor and success case cards → shared video modal
 =========================================================== */
 (function(){
   const modal = document.getElementById('mentor-video-modal');
@@ -38990,22 +39011,50 @@ function triggerReveal(){
   const nameEl = modal.querySelector('.mvm-name');
   const roleEl = modal.querySelector('.mvm-role');
   const companyEl = modal.querySelector('.mvm-company');
+  const closeButton = modal.querySelector('.mvm-close');
+  const labels = modal.querySelectorAll('[data-video-label]');
+  const caseVideos = new WeakMap();
+  let returnFocus;
+
+  for(const card of document.querySelectorAll('#page-cases .case-card[data-case]')){
+    const src = CASES_DATA[card.dataset.case]?.video_url;
+    if(typeof src !== 'string' || !src.trim()) continue;
+    let url;
+    try{ url = new URL(src.trim(), location.origin); }catch(_){ continue; }
+    if(url.protocol !== 'https:' && !(url.protocol === 'http:' && url.origin === location.origin)) continue;
+    const avatar = card.querySelector('.cc-avatar');
+    if(!avatar) continue;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'cc-video-trigger';
+    trigger.setAttribute('aria-label', '播放学员视频');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.textContent = '▶';
+    caseVideos.set(card, {src: url.href, trigger});
+    card.classList.add('has-video');
+    avatar.append(trigger);
+  }
+
+  function openVideo(src, kind, name, role, company, trigger){
+    labels.forEach(label => { label.hidden = label.dataset.videoLabel !== kind; });
+    nameEl.textContent = name;
+    roleEl.textContent = role ? ' ' + role : '';
+    companyEl.replaceChildren(...(company ? [...company.childNodes].map(node => node.cloneNode(true)) : []));
+    returnFocus = trigger;
+    video.src = src;
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden','false');
+    lockBodyScroll();
+    closeButton.focus({preventScroll: true});
+    video.play()?.catch(()=>{});
+  }
 
   function openMentor(card){
     const src = card.getAttribute('data-video');
     if(!src) return;
     const name = (card.querySelector('.name')?.childNodes[0]?.textContent || '').trim();
     const role = (card.querySelector('.name .role')?.textContent || '').trim();
-    const company = (card.querySelector('.company')?.innerHTML || '').trim();
-    nameEl.textContent = name;
-    roleEl.textContent = role ? ' ' + role : '';
-    companyEl.innerHTML = company;
-    video.src = src;
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden','false');
-    lockBodyScroll();
-    const p = video.play();
-    if(p && typeof p.catch === 'function') p.catch(()=>{});
+    openVideo(src, 'mentor', name, role, card.querySelector('.company'), document.activeElement);
   }
 
   function close(){
@@ -39015,17 +39064,29 @@ function triggerReveal(){
     try{ video.pause(); }catch(e){}
     video.removeAttribute('src');
     video.load();
+    returnFocus?.focus({preventScroll: true});
+    returnFocus = null;
   }
 
   document.addEventListener('click', (e) => {
+    if(e.target.closest('#mentor-video-modal [data-mvm-close]')){
+      close();
+      return;
+    }
+    const caseCard = e.target.closest('#page-cases .case-card.has-video');
+    const caseVideo = caseVideos.get(caseCard);
+    if(caseVideo && !e.target.closest('[data-case-open], a')){
+      const name = caseCard.querySelector('.cc-name').textContent.trim();
+      const role = caseCard.querySelector('.cc-role').textContent.trim();
+      openVideo(caseVideo.src, 'case', name, role ? '/ ' + role : '',
+        caseCard.querySelector('.cc-company'), caseVideo.trigger);
+      return;
+    }
     const card = e.target.closest('.mentor-card.has-video');
     if(card && !e.target.closest('#mentor-video-modal')){
       e.preventDefault();
       openMentor(card);
       return;
-    }
-    if(e.target.closest('#mentor-video-modal [data-mvm-close]')){
-      close();
     }
   });
   document.addEventListener('keydown', (e) => {
